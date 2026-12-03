@@ -1,0 +1,26 @@
+[project]
+name = "image-captioning-ai"
+version = "0.1.0"
+description = "BLIP Vision Encoder + Transformer Decoder image captioning web application"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.165.0",
+    "httpx>=0.29.0",
+    "pillow>=13.0.0",
+    "python-multipart>=0.0.34",
+    "torch>=2.15.0",
+    "transformers>=5.24.1",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+image-captioning-ai = "app.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
