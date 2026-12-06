@@ -14,156 +14,248 @@
 <body>
   <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <div class="brand">
-        <span class="brand-orb" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="6" width="16" height="12" rx="5" />
-            <circle cx="9.5" cy="12" r="1.3" fill="currentColor" stroke="none" />
-            <circle cx="14.5" cy="12" r="1.3" fill="currentColor" stroke="none" />
-            <path d="M12 3v3" />
-          </svg>
-        </span>
-        <div class="brand-copy">
-          <p class="brand-subtitle">BLIP Vision Assistant</p>
-          <p class="brand-title">Image Captioning AI</p>
+  <main id="main-content" class="stage-shell" tabindex="-1">
+    <div class="device-frame">
+      <header class="frame-header">
+        <div class="header-left" id="hub-brand">
+          <span class="avatar-ring" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+              <defs>
+                <radialGradient id="bot-head" cx="38%" cy="30%" r="68%">
+                  <stop offset="0%" stop-color="#e3f9ff" />
+                  <stop offset="55%" stop-color="#72d6f8" />
+                  <stop offset="100%" stop-color="#196680" />
+                </radialGradient>
+              </defs>
+              <rect x="6" y="8" width="24" height="20" rx="9" fill="url(#bot-head)" />
+              <rect x="10" y="13" width="16" height="9" rx="4.5" fill="#06171f" />
+              <circle cx="14.5" cy="17.5" r="1.7" fill="#72d6f8" />
+              <circle cx="21.5" cy="17.5" r="1.7" fill="#72d6f8" />
+              <rect x="3" y="14" width="3" height="8" rx="1.5" fill="#72d6f8" />
+              <rect x="30" y="14" width="3" height="8" rx="1.5" fill="#72d6f8" />
+            </svg>
+          </span>
+          <div class="brand-copy">
+            <p class="brand-subtitle">BLIP Vision AI</p>
+            <p class="brand-title">Image Captioning AI</p>
+          </div>
         </div>
-      </div>
 
-      <div class="header-status">
-        <span id="model-status-pill" class="status-pill" data-state="checking">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span id="model-status-text">Checking model…</span>
-        </span>
-        <button type="button" id="warmup-btn" class="btn btn-ghost btn-compact">Load Model</button>
-      </div>
-    </div>
-  </header>
+        <button type="button" id="back-to-hub-btn" class="icon-btn" aria-label="Back to assistant hub" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
 
-  <main id="main-content" class="container main-layout" tabindex="-1">
-    <section class="hero-intro" aria-labelledby="page-heading">
-      <h1 id="page-heading">How Can I Caption Your Scene Today?</h1>
-      <p class="lead">Capture live from your camera, drop or paste (<kbd>Ctrl+V</kbd>) an image, or enter a public URL.</p>
-    </section>
+        <p id="studio-nav-title" class="studio-nav-title" hidden>Vision Studio</p>
 
-    <div class="studio-grid">
-      <section class="panel input-panel" aria-labelledby="input-heading">
-        <h2 id="input-heading" class="visually-hidden">Image Input and Decoder Controls</h2>
+        <div class="header-actions">
+          <span id="model-status-pill" class="status-pill" data-state="checking">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="model-status-text">Checking…</span>
+          </span>
+          <button type="button" id="warmup-btn" class="btn-mini" aria-label="Load BLIP model">Load</button>
+        </div>
+      </header>
+
+      <div id="status-announcer" class="visually-hidden" role="status" aria-live="polite"></div>
+
+      <!-- SCREEN A: ASSISTANT HUB -->
+      <section id="hub-view" class="hub-view" aria-labelledby="page-heading">
+        <div class="mascot-banner">
+          <div class="mascot-art" aria-hidden="true">
+            <svg viewBox="0 0 120 124" width="84" height="86" fill="none">
+              <defs>
+                <radialGradient id="robot-shell" cx="35%" cy="28%" r="72%">
+                  <stop offset="0%" stop-color="#f0fcff" />
+                  <stop offset="45%" stop-color="#98e6ff" />
+                  <stop offset="82%" stop-color="#3fa8cb" />
+                  <stop offset="100%" stop-color="#17556b" />
+                </radialGradient>
+                <linearGradient id="robot-torso" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#bcefff" />
+                  <stop offset="100%" stop-color="#2a86a6" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="60" cy="116" rx="30" ry="5" fill="#72d6f8" fill-opacity="0.22" />
+              <rect x="20" y="34" width="10" height="22" rx="5" fill="url(#robot-torso)" />
+              <rect x="90" y="34" width="10" height="22" rx="5" fill="url(#robot-torso)" />
+              <rect x="27" y="14" width="66" height="52" rx="24" fill="url(#robot-shell)" />
+              <rect x="37" y="25" width="46" height="27" rx="13" fill="#071921" />
+              <circle cx="50" cy="37.5" r="4.3" fill="#72d6f8" />
+              <circle cx="51.2" cy="36.2" r="1.4" fill="#ffffff" />
+              <circle cx="70" cy="37.5" r="4.3" fill="#72d6f8" />
+              <circle cx="71.2" cy="36.2" r="1.4" fill="#ffffff" />
+              <path d="M54 45.5c3.5 2.5 8.5 2.5 12 0" stroke="#72d6f8" stroke-width="2.2" stroke-linecap="round" />
+              <rect x="41" y="70" width="38" height="28" rx="12" fill="url(#robot-torso)" />
+              <rect x="50" y="78" width="20" height="11" rx="4" fill="#071921" />
+              <circle cx="56" cy="83.5" r="2" fill="#72d6f8" />
+              <circle cx="64" cy="83.5" r="2" fill="#34d399" />
+              <rect x="47" y="99" width="8" height="12" rx="4" fill="url(#robot-torso)" />
+              <rect x="65" y="99" width="8" height="12" rx="4" fill="url(#robot-torso)" />
+            </svg>
+          </div>
+          <div class="mascot-copy">
+            <span class="welcome-kicker">Welcome to AI Vision</span>
+            <h1 id="page-heading">How Can I Assist You Today?</h1>
+            <p class="lead">Empower your scene with BLIP image captioning.</p>
+          </div>
+        </div>
+
+        <div class="bento-grid" role="group" aria-label="Choose capture or image mode">
+          <button type="button" id="choose-camera-btn" class="bento-card bento-tall">
+            <span class="icon-chip" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 4h-5L7.5 6H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5l-2-2z" />
+                <circle cx="12" cy="12.5" r="3.2" />
+              </svg>
+            </span>
+            <span class="bento-title">Live Camera</span>
+            <span class="bento-desc">Capture live video frames from your webcam or phone for instant captioning.</span>
+            <span class="bento-pill">Capture now</span>
+          </button>
+
+          <button type="button" id="choose-upload-btn" class="bento-card">
+            <span class="icon-chip" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </span>
+            <span class="bento-title">Upload image</span>
+            <span class="bento-desc">Drop file, browse, or Ctrl+V paste</span>
+          </button>
+
+          <button type="button" id="choose-url-btn" class="bento-card">
+            <span class="icon-chip" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+            </span>
+            <span class="bento-title">Search by URL</span>
+            <span class="bento-desc">Caption any public image link</span>
+          </button>
+        </div>
+
+        <section class="history-section" aria-labelledby="history-heading">
+          <div class="section-head">
+            <h2 id="history-heading">History</h2>
+            <button type="button" id="clear-history-btn" class="btn-link" hidden>Clear all</button>
+          </div>
+          <p id="history-empty" class="hint">Captions you generate appear here for quick review.</p>
+          <ul id="history-list" class="history-list" hidden></ul>
+        </section>
+      </section>
+
+      <!-- SCREEN B: VISION STUDIO (CAMERA / UPLOAD / URL + WAVE VISUALIZER + CAPTION) -->
+      <section id="studio-view" class="studio-view" aria-label="Vision capture and caption studio" hidden>
+        <p id="studio-subline" class="studio-subline">Go ahead, show me an image…</p>
 
         <form id="caption-form" action="/api/caption" method="POST" enctype="multipart/form-data" novalidate>
-          <fieldset class="bento-fieldset">
-            <legend class="visually-hidden">Select image input mode</legend>
-            <div class="bento-grid">
-              <label class="bento-card bento-tall" for="source-camera">
-                <input type="radio" id="source-camera" name="source_mode" value="camera" class="visually-hidden">
-                <span class="icon-chip" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14.5 4h-5L7.5 6H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5l-2-2z" />
-                    <circle cx="12" cy="12.5" r="3.2" />
-                  </svg>
-                </span>
-                <span class="bento-title">Live Camera</span>
-                <span class="bento-desc">Capture frames directly from your webcam or phone camera.</span>
-                <span class="bento-cta" aria-hidden="true">Capture live</span>
-              </label>
+          <!-- Animated Wave Visualizer (Always visible behind/above stage like screen 3) -->
+          <div class="wave-stage" id="wave-stage">
+            <canvas id="wave-canvas" class="wave-canvas" width="420" height="120" aria-hidden="true"></canvas>
 
-              <label class="bento-card" for="source-upload">
-                <input type="radio" id="source-upload" name="source_mode" value="upload" class="visually-hidden" checked>
-                <span class="icon-chip" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="17 8 12 3 7 8" />
-                    <line x1="12" y1="3" x2="12" y2="15" />
-                  </svg>
-                </span>
-                <span class="bento-title">Upload image</span>
-                <span class="bento-desc">Drop file, browse, or Ctrl+V paste</span>
-              </label>
-
-              <label class="bento-card" for="source-url">
-                <input type="radio" id="source-url" name="source_mode" value="url" class="visually-hidden">
-                <span class="icon-chip" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="18" height="18" rx="3" />
-                    <circle cx="8.5" cy="8.5" r="1.5" />
-                    <polyline points="21 15 16 10 5 21" />
-                  </svg>
-                </span>
-                <span class="bento-title">Search by URL</span>
-                <span class="bento-desc">Caption any public image link</span>
-              </label>
-            </div>
-          </fieldset>
-
-          <div id="camera-panel" class="source-stage" hidden>
-            <div class="camera-stage" id="camera-stage">
-              <div id="camera-idle" class="camera-idle">
-                <p class="camera-hint">Start your camera to preview live video and capture a snapshot for captioning.</p>
-                <button type="button" id="start-camera-btn" class="btn btn-aqua">Start Camera</button>
+            <!-- Live Camera Feed -->
+            <div id="camera-panel" class="stage-overlay" hidden>
+              <div id="camera-idle" class="stage-prompt">
+                <p class="stage-hint">Allow camera access to stream live video and capture a frame.</p>
+                <button type="button" id="start-camera-btn" class="btn-aqua">Enable Camera</button>
               </div>
-
               <div id="camera-active" class="camera-active" hidden>
                 <div class="camera-viewport">
                   <video id="camera-video" autoplay playsinline muted></video>
                   <span class="live-badge"><span class="live-dot" aria-hidden="true"></span> LIVE</span>
                 </div>
-                <div class="camera-controls">
-                  <button type="button" id="switch-camera-btn" class="btn btn-ghost btn-compact" hidden>Flip</button>
-                  <button type="button" id="capture-btn" class="capture-orb" aria-label="Capture frame and generate caption">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M14.5 4h-5L7.5 6H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5l-2-2z" />
-                      <circle cx="12" cy="12.5" r="3" />
-                    </svg>
-                  </button>
-                  <button type="button" id="stop-camera-btn" class="btn btn-ghost btn-compact">Stop</button>
-                </div>
               </div>
               <canvas id="camera-canvas" hidden></canvas>
             </div>
-          </div>
 
-          <div id="upload-panel" class="source-stage">
-            <div class="dropzone" id="dropzone">
-              <input
-                type="file"
-                id="image-file"
-                name="file"
-                class="dropzone-input"
-                accept="image/jpeg,image/png,image/webp,image/gif,image/bmp"
-                aria-describedby="upload-hint"
-              >
-              <label for="image-file" class="dropzone-label">
-                <span class="dropzone-title">Drop an image here, click to browse, or press <kbd>Ctrl+V</kbd></span>
-                <span id="upload-hint" class="hint">JPEG, PNG, WebP, GIF, BMP · up to 15 MB</span>
-                <span id="selected-file-name" class="selected-file">No file selected</span>
-              </label>
+            <!-- Upload Dropzone -->
+            <div id="upload-panel" class="stage-overlay" hidden>
+              <div class="dropzone" id="dropzone">
+                <input
+                  type="file"
+                  id="image-file"
+                  name="file"
+                  class="dropzone-input"
+                  accept="image/jpeg,image/png,image/webp,image/gif,image/bmp"
+                  aria-describedby="upload-hint"
+                >
+                <label for="image-file" class="dropzone-label">
+                  <span class="dropzone-title">Tap to browse, drop image, or press <kbd>Ctrl+V</kbd></span>
+                  <span id="upload-hint" class="hint">JPEG, PNG, WebP, GIF, BMP · max 15 MB</span>
+                  <span id="selected-file-name" class="selected-file">No file selected</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- URL Panel -->
+            <div id="url-panel" class="stage-overlay" hidden>
+              <div class="field">
+                <label for="image-url">Public image URL</label>
+                <input
+                  type="url"
+                  id="image-url"
+                  name="image_url"
+                  placeholder="https://example.com/photo.jpg"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="go"
+                  aria-describedby="url-hint"
+                >
+                <span id="url-hint" class="hint">Direct <code>https://</code> or <code>http://</code> link to an image.</span>
+              </div>
             </div>
           </div>
 
-          <div id="url-panel" class="source-stage" hidden>
-            <div class="field">
-              <label for="image-url">Public image URL</label>
-              <span id="url-hint" class="hint">Direct <code>https://</code> or <code>http://</code> link to an image.</span>
-              <input
-                type="url"
-                id="image-url"
-                name="image_url"
-                placeholder="https://example.com/photo.jpg"
-                autocorrect="off"
-                autocapitalize="none"
-                spellcheck="false"
-                enterkeyhint="go"
-                aria-describedby="url-hint"
-              >
+          <!-- Captured / Uploaded Preview -->
+          <figure id="preview-figure" class="preview-figure" hidden>
+            <img id="preview-img" class="preview-img" alt="" width="420" height="220">
+            <figcaption id="preview-meta" class="preview-meta"></figcaption>
+          </figure>
+
+          <!-- Caption Output (Screen 3 Centered Voice/Text Result Style) -->
+          <div class="caption-stage">
+            <blockquote id="caption-output" class="caption-quote" data-empty="true">
+              I am ready to describe your image.
+            </blockquote>
+            <div class="caption-actions" id="caption-actions" hidden>
+              <button type="button" id="copy-btn" class="btn-mini">Copy</button>
+              <span id="raw-caption-text" class="raw-pill"></span>
             </div>
+          </div>
+
+          <div id="telemetry-panel" class="telemetry-panel" hidden>
+            <dl class="telemetry-grid">
+              <div class="telemetry-item">
+                <dt>Pre</dt>
+                <dd id="metric-preprocess">—</dd>
+              </div>
+              <div class="telemetry-item">
+                <dt>BLIP</dt>
+                <dd id="metric-inference">—</dd>
+              </div>
+              <div class="telemetry-item">
+                <dt>Total</dt>
+                <dd id="metric-total">—</dd>
+              </div>
+              <div class="telemetry-item">
+                <dt>Size</dt>
+                <dd id="metric-image">—</dd>
+              </div>
+            </dl>
           </div>
 
           <details class="decoder-drawer">
-            <summary>Decoder parameters <span class="summary-meta">(Prompt, Beams, Max Tokens)</span></summary>
+            <summary>Decoder options <span class="summary-meta">(Prompt, Beams, Tokens)</span></summary>
             <div class="decoder-body">
               <div class="field">
-                <label for="prompt-input">Conditional prompt <span class="optional-tag">(optional)</span></label>
+                <label for="prompt-input">Conditional prompt <span class="summary-meta">(optional)</span></label>
                 <input
                   type="text"
                   id="prompt-input"
@@ -171,20 +263,16 @@
                   maxlength="120"
                   placeholder="e.g. a photography of"
                   enterkeyhint="done"
-                  aria-describedby="prompt-hint"
                 >
-                <span id="prompt-hint" class="hint">Leave blank for unconstrained captioning.</span>
               </div>
-
               <div class="range-grid">
                 <div class="field">
                   <div class="range-header">
-                    <label for="num-beams">Beam width</label>
+                    <label for="num-beams">Beams</label>
                     <output id="beams-value" for="num-beams">4</output>
                   </div>
                   <input type="range" id="num-beams" name="num_beams" min="1" max="8" step="1" value="4">
                 </div>
-
                 <div class="field">
                   <div class="range-header">
                     <label for="max-length">Max tokens</label>
@@ -198,88 +286,49 @@
 
           <div id="form-error" class="error-banner" role="alert" hidden></div>
 
-          <div class="actions-row">
-            <button type="submit" id="generate-btn" class="btn btn-aqua btn-grow">Generate Caption</button>
-            <button type="button" id="clear-btn" class="btn btn-ghost">Clear</button>
-          </div>
-
           <div id="progress-container" class="progress-wrap" hidden>
-            <label for="inference-progress" id="progress-label">Running BLIP vision encoder &amp; Transformer decoder…</label>
+            <label for="inference-progress" id="progress-label">Running BLIP vision encoder &amp; decoder…</label>
             <progress id="inference-progress" aria-labelledby="progress-label"></progress>
           </div>
+
+          <!-- Bottom Orb Dock (Screen 3 Signature Control Bar) -->
+          <div class="orb-dock">
+            <button type="button" id="dock-left-btn" class="dock-side-btn" aria-label="Flip camera or switch source" title="Flip / Switch">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="17 1 21 5 17 9" />
+                <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                <polyline points="7 23 3 19 7 15" />
+                <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+              </svg>
+            </button>
+
+            <button type="submit" id="primary-orb-btn" class="capture-orb" aria-label="Capture or generate caption">
+              <svg id="orb-camera-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 4h-5L7.5 6H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5l-2-2z" />
+                <circle cx="12" cy="12.5" r="3" />
+              </svg>
+              <svg id="orb-spark-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z" />
+              </svg>
+            </button>
+
+            <button type="button" id="clear-btn" class="dock-side-btn" aria-label="Reset or stop">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+          <p id="orb-hint" class="orb-hint">Tap the glowing orb to generate caption</p>
         </form>
       </section>
 
-      <section class="panel output-panel" aria-labelledby="output-heading">
-        <div class="panel-head">
-          <h2 id="output-heading">Vision Output</h2>
-          <button type="button" id="copy-btn" class="btn btn-ghost btn-compact" disabled>Copy</button>
-        </div>
-
-        <div id="status-announcer" class="visually-hidden" role="status" aria-live="polite"></div>
-
-        <figure id="preview-figure" class="preview-figure">
-          <div id="preview-placeholder" class="preview-empty">
-            <div class="aura-wave" aria-hidden="true"></div>
-            <p>I am ready to analyze your image or live camera frame.</p>
-          </div>
-          <img id="preview-img" class="preview-img" alt="" width="640" height="360" hidden>
-          <figcaption id="preview-meta" class="preview-meta" hidden></figcaption>
-        </figure>
-
-        <blockquote id="caption-output" class="caption-quote" data-empty="true">
-          Select an image or capture from camera to generate a caption.
-        </blockquote>
-
-        <p id="raw-caption-row" class="raw-caption" hidden>
-          Raw tokens: <code id="raw-caption-text"></code>
-        </p>
-
-        <div id="telemetry-panel" class="telemetry-panel" hidden>
-          <dl class="telemetry-grid">
-            <div class="telemetry-item">
-              <dt>Preprocess</dt>
-              <dd id="metric-preprocess">—</dd>
-            </div>
-            <div class="telemetry-item">
-              <dt>ViT + Decoder</dt>
-              <dd id="metric-inference">—</dd>
-            </div>
-            <div class="telemetry-item">
-              <dt>Post</dt>
-              <dd id="metric-postprocess">—</dd>
-            </div>
-            <div class="telemetry-item">
-              <dt>Total</dt>
-              <dd id="metric-total">—</dd>
-            </div>
-            <div class="telemetry-item">
-              <dt>Input</dt>
-              <dd id="metric-image">—</dd>
-            </div>
-            <div class="telemetry-item">
-              <dt>Runtime</dt>
-              <dd id="metric-runtime">—</dd>
-            </div>
-          </dl>
-        </div>
-      </section>
+      <footer class="frame-footer">
+        <span>BLIP ViT + Transformer</span>
+        <span>·</span>
+        <a href="/docs" target="_blank" rel="noopener">API Docs</a>
+      </footer>
     </div>
-
-    <section class="history-section" aria-labelledby="history-heading">
-      <div class="panel-head">
-        <h2 id="history-heading">History</h2>
-        <button type="button" id="clear-history-btn" class="btn-link" hidden>Clear all</button>
-      </div>
-      <p id="history-empty" class="hint">Recent captions from this session will appear here.</p>
-      <ul id="history-list" class="history-list" hidden></ul>
-    </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>FastAPI · PyTorch · BLIP ViT + Cross-Attention Decoder</p>
-    </div>
-  </footer>
 </body>
 </html>

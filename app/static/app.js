@@ -1,17 +1,25 @@
+const hubView = document.getElementById("hub-view");
+const studioView = document.getElementById("studio-view");
+const hubBrand = document.getElementById("hub-brand");
+const backToHubBtn = document.getElementById("back-to-hub-btn");
+const studioNavTitle = document.getElementById("studio-nav-title");
+const studioSubline = document.getElementById("studio-subline");
+
+const chooseCameraBtn = document.getElementById("choose-camera-btn");
+const chooseUploadBtn = document.getElementById("choose-upload-btn");
+const chooseUrlBtn = document.getElementById("choose-url-btn");
+
 const form = document.getElementById("caption-form");
-const sourceRadios = document.querySelectorAll('input[name="source_mode"]');
 const cameraPanel = document.getElementById("camera-panel");
 const uploadPanel = document.getElementById("upload-panel");
 const urlPanel = document.getElementById("url-panel");
 
 const startCameraBtn = document.getElementById("start-camera-btn");
-const stopCameraBtn = document.getElementById("stop-camera-btn");
-const switchCameraBtn = document.getElementById("switch-camera-btn");
-const captureBtn = document.getElementById("capture-btn");
 const cameraIdle = document.getElementById("camera-idle");
 const cameraActive = document.getElementById("camera-active");
 const cameraVideo = document.getElementById("camera-video");
 const cameraCanvas = document.getElementById("camera-canvas");
+const waveCanvas = document.getElementById("wave-canvas");
 
 const dropzone = document.getElementById("dropzone");
 const fileInput = document.getElementById("image-file");
@@ -23,11 +31,15 @@ const beamsValue = document.getElementById("beams-value");
 const maxLengthInput = document.getElementById("max-length");
 const maxLengthValue = document.getElementById("max-length-value");
 
-const generateBtn = document.getElementById("generate-btn");
+const dockLeftBtn = document.getElementById("dock-left-btn");
+const primaryOrbBtn = document.getElementById("primary-orb-btn");
 const clearBtn = document.getElementById("clear-btn");
+const orbCameraIcon = document.getElementById("orb-camera-icon");
+const orbSparkIcon = document.getElementById("orb-spark-icon");
+const orbHint = document.getElementById("orb-hint");
+
 const copyBtn = document.getElementById("copy-btn");
 const warmupBtn = document.getElementById("warmup-btn");
-
 const modelStatusPill = document.getElementById("model-status-pill");
 const modelStatusText = document.getElementById("model-status-text");
 
@@ -35,41 +47,36 @@ const formError = document.getElementById("form-error");
 const progressContainer = document.getElementById("progress-container");
 const statusAnnouncer = document.getElementById("status-announcer");
 
-const previewPlaceholder = document.getElementById("preview-placeholder");
+const previewFigure = document.getElementById("preview-figure");
 const previewImg = document.getElementById("preview-img");
 const previewMeta = document.getElementById("preview-meta");
 
 const captionOutput = document.getElementById("caption-output");
-const rawCaptionRow = document.getElementById("raw-caption-row");
+const captionActions = document.getElementById("caption-actions");
 const rawCaptionText = document.getElementById("raw-caption-text");
 const telemetryPanel = document.getElementById("telemetry-panel");
 
 const metricPreprocess = document.getElementById("metric-preprocess");
 const metricInference = document.getElementById("metric-inference");
-const metricPostprocess = document.getElementById("metric-postprocess");
 const metricTotal = document.getElementById("metric-total");
 const metricImage = document.getElementById("metric-image");
-const metricRuntime = document.getElementById("metric-runtime");
 
 const historyEmpty = document.getElementById("history-empty");
 const historyList = document.getElementById("history-list");
 const clearHistoryBtn = document.getElementById("clear-history-btn");
 
+let currentMode = "upload";
 let currentObjectUrl = null;
 let currentSelectedFile = null;
 let currentCaptionText = "";
 let activeStream = null;
 let facingMode = "environment";
+let waveSpeedBoost = 1;
 
 function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
-function getSourceMode() {
-  const checked = document.querySelector('input[name="source_mode"]:checked');
-  return checked ? checked.value : "upload";
 }
 
 function showError(message) {
@@ -96,30 +103,24 @@ function showPreviewFromFile(file, label) {
   currentObjectUrl = URL.createObjectURL(file);
   previewImg.src = currentObjectUrl;
   previewImg.alt = label || `Selected image preview: ${file.name}`;
-  previewImg.hidden = false;
-  previewPlaceholder.hidden = true;
-  previewMeta.textContent = `${file.name} (${formatBytes(file.size)})`;
-  previewMeta.hidden = false;
+  previewMeta.textContent = `${file.name} · ${formatBytes(file.size)}`;
+  previewFigure.hidden = false;
 }
 
 function showPreviewFromUrl(url) {
   revokePreviewUrl();
   previewImg.src = url;
   previewImg.alt = "Image preview loaded from URL";
-  previewImg.hidden = false;
-  previewPlaceholder.hidden = true;
   previewMeta.textContent = url;
-  previewMeta.hidden = false;
+  previewFigure.hidden = false;
 }
 
 function clearPreview() {
   revokePreviewUrl();
   previewImg.removeAttribute("src");
   previewImg.alt = "";
-  previewImg.hidden = true;
   previewMeta.textContent = "";
-  previewMeta.hidden = true;
-  previewPlaceholder.hidden = false;
+  previewFigure.hidden = true;
 }
 
 function stopCamera() {
@@ -130,6 +131,62 @@ function stopCamera() {
   cameraVideo.srcObject = null;
   cameraActive.hidden = true;
   cameraIdle.hidden = false;
+}
+
+function updateStudioChrome() {
+  const isCamera = currentMode === "camera";
+  cameraPanel.hidden = !isCamera;
+  uploadPanel.hidden = currentMode !== "upload";
+  urlPanel.hidden = currentMode !== "url";
+
+  orbCameraIcon.hidden = !isCamera;
+  orbSparkIcon.hidden = isCamera;
+
+  if (isCamera) {
+    studioNavTitle.textContent = "Live Camera AI";
+    studioSubline.textContent = activeStream ? "Camera live — tap the orb to capture" : "Enable camera to capture live scenes";
+    orbHint.textContent = activeStream ? "Tap orb to capture frame & caption" : "Enable camera, then tap orb";
+    dockLeftBtn.setAttribute("aria-label", "Flip camera");
+  } else if (currentMode === "upload") {
+    studioNavTitle.textContent = "Vision Upload";
+    studioSubline.textContent = "Go ahead, share an image…";
+    orbHint.textContent = "Tap glowing orb to generate caption";
+    dockLeftBtn.setAttribute("aria-label", "Switch to live camera");
+  } else {
+    studioNavTitle.textContent = "Search by URL";
+    studioSubline.textContent = "Paste any public image link…";
+    orbHint.textContent = "Tap glowing orb to fetch & caption";
+    dockLeftBtn.setAttribute("aria-label", "Switch to upload");
+  }
+}
+
+function openStudio(mode, { autoStartCamera = false } = {}) {
+  currentMode = mode;
+  if (mode !== "camera") {
+    stopCamera();
+  }
+  hubView.hidden = true;
+  studioView.hidden = false;
+  hubBrand.hidden = true;
+  backToHubBtn.hidden = false;
+  studioNavTitle.hidden = false;
+
+  clearError();
+  updateStudioChrome();
+
+  if (autoStartCamera && mode === "camera" && !activeStream) {
+    startCamera();
+  }
+}
+
+function openHub() {
+  stopCamera();
+  studioView.hidden = true;
+  hubView.hidden = false;
+  hubBrand.hidden = false;
+  backToHubBtn.hidden = true;
+  studioNavTitle.hidden = true;
+  clearError();
 }
 
 async function startCamera() {
@@ -156,11 +213,8 @@ async function startCamera() {
     await cameraVideo.play();
     cameraIdle.hidden = true;
     cameraActive.hidden = false;
-
-    const devices = await navigator.mediaDevices.enumerateDevices();
-    const videoInputs = devices.filter((d) => d.kind === "videoinput");
-    switchCameraBtn.hidden = videoInputs.length < 2;
-    statusAnnouncer.textContent = "Camera stream active. Press Capture to take a snapshot.";
+    updateStudioChrome();
+    statusAnnouncer.textContent = "Live camera ready. Press the capture orb to take a snapshot.";
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Permission denied or camera unavailable.";
     showError(`Could not access camera: ${msg}`);
@@ -194,19 +248,8 @@ async function captureAndCaption() {
 
   const file = new File([blob], `camera-${Date.now()}.jpg`, { type: "image/jpeg" });
   currentSelectedFile = file;
-  showPreviewFromFile(file, "Captured camera frame");
+  showPreviewFromFile(file, "Captured live camera frame");
   await submitCaptionForFile(file);
-}
-
-function updateSourceModeUI() {
-  const mode = getSourceMode();
-  cameraPanel.hidden = mode !== "camera";
-  uploadPanel.hidden = mode !== "upload";
-  urlPanel.hidden = mode !== "url";
-  if (mode !== "camera") {
-    stopCamera();
-  }
-  clearError();
 }
 
 function setSelectedFile(file) {
@@ -216,7 +259,7 @@ function setSelectedFile(file) {
     showPreviewFromFile(file);
   } else {
     selectedFileName.textContent = "No file selected";
-    if (getSourceMode() === "upload") {
+    if (currentMode === "upload") {
       clearPreview();
     }
   }
@@ -288,7 +331,7 @@ function addHistoryItem(data, previewSrc) {
 
   const metaP = document.createElement("p");
   metaP.className = "history-meta";
-  metaP.textContent = `${data.image.width}×${data.image.height} · ${data.timings.total_ms.toFixed(0)} ms · beams=${data.parameters.num_beams}`;
+  metaP.textContent = `${data.image.width}×${data.image.height} · ${data.timings.total_ms.toFixed(0)} ms`;
 
   copyWrap.append(captionP, metaP);
 
@@ -302,7 +345,7 @@ function addHistoryItem(data, previewSrc) {
       await navigator.clipboard.writeText(data.caption);
       statusAnnouncer.textContent = "Copied caption from history.";
     } catch {
-      // Ignore clipboard failures in restricted contexts
+      // Ignore clipboard failures
     }
   });
 
@@ -315,22 +358,18 @@ function renderCaptionResult(data) {
   captionOutput.textContent = data.caption;
   captionOutput.dataset.empty = "false";
 
-  rawCaptionText.textContent = data.raw_caption;
-  rawCaptionRow.hidden = false;
-
-  copyBtn.disabled = false;
+  rawCaptionText.textContent = `raw: ${data.raw_caption}`;
+  captionActions.hidden = false;
   copyBtn.textContent = "Copy";
 
   previewImg.alt = data.caption;
-  previewMeta.textContent = `${data.image.width}×${data.image.height}px · ${data.image.format} (${data.image.original_mode} → ${data.image.processed_mode}) · ${formatBytes(data.image.size_bytes)}`;
-  previewMeta.hidden = false;
+  previewMeta.textContent = `${data.image.width}×${data.image.height}px · ${data.image.format} · ${formatBytes(data.image.size_bytes)}`;
+  previewFigure.hidden = false;
 
-  metricPreprocess.textContent = `${data.timings.preprocess_ms.toFixed(1)} ms`;
-  metricInference.textContent = `${data.timings.inference_ms.toFixed(1)} ms`;
-  metricPostprocess.textContent = `${data.timings.postprocess_ms.toFixed(1)} ms`;
-  metricTotal.textContent = `${data.timings.total_ms.toFixed(1)} ms`;
+  metricPreprocess.textContent = `${data.timings.preprocess_ms.toFixed(0)}ms`;
+  metricInference.textContent = `${data.timings.inference_ms.toFixed(0)}ms`;
+  metricTotal.textContent = `${data.timings.total_ms.toFixed(0)}ms`;
   metricImage.textContent = `${data.image.width}×${data.image.height}`;
-  metricRuntime.textContent = `${data.architecture.device.toUpperCase()} · b=${data.parameters.num_beams}`;
   telemetryPanel.hidden = false;
 
   statusAnnouncer.textContent = `Caption generated: ${data.caption}`;
@@ -338,10 +377,10 @@ function renderCaptionResult(data) {
 }
 
 async function sendCaptionPayload(payload) {
-  generateBtn.disabled = true;
+  primaryOrbBtn.disabled = true;
   clearBtn.disabled = true;
-  captureBtn.disabled = true;
   progressContainer.hidden = false;
+  waveSpeedBoost = 3.2;
 
   try {
     const response = await fetch("/api/caption", {
@@ -358,10 +397,10 @@ async function sendCaptionPayload(payload) {
     const message = err instanceof Error ? err.message : "Caption generation failed.";
     showError(message);
   } finally {
-    generateBtn.disabled = false;
+    primaryOrbBtn.disabled = false;
     clearBtn.disabled = false;
-    captureBtn.disabled = false;
     progressContainer.hidden = true;
+    waveSpeedBoost = 1;
   }
 }
 
@@ -375,17 +414,66 @@ async function submitCaptionForFile(file) {
   await sendCaptionPayload(payload);
 }
 
-sourceRadios.forEach((radio) => {
-  radio.addEventListener("change", updateSourceModeUI);
-});
+function initWaveVisualizer() {
+  const ctx = waveCanvas.getContext("2d");
+  if (!ctx) return;
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let phase = 0;
+
+  const strands = [
+    { amp: 24, freq: 0.017, speed: 0.032, color: "rgba(114, 214, 248, 0.72)", offset: 0 },
+    { amp: 19, freq: 0.022, speed: 0.024, color: "rgba(52, 211, 153, 0.62)", offset: 1.4 },
+    { amp: 16, freq: 0.014, speed: 0.02, color: "rgba(250, 204, 21, 0.45)", offset: 2.8 },
+    { amp: 21, freq: 0.026, speed: 0.028, color: "rgba(129, 140, 248, 0.48)", offset: 4.1 },
+  ];
+
+  function drawFrame() {
+    const { width, height } = waveCanvas;
+    ctx.clearRect(0, 0, width, height);
+    const midY = height * 0.52;
+
+    strands.forEach((strand, idx) => {
+      ctx.beginPath();
+      for (let x = 0; x <= width; x += 4) {
+        const envelope = Math.sin((x / width) * Math.PI);
+        const y = midY + Math.sin(x * strand.freq + phase * (1 + idx * 0.15) + strand.offset) * strand.amp * envelope;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = strand.color;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    });
+
+    if (!reducedMotion.matches) {
+      phase += 0.03 * waveSpeedBoost;
+      requestAnimationFrame(drawFrame);
+    }
+  }
+
+  drawFrame();
+  reducedMotion.addEventListener("change", () => {
+    if (!reducedMotion.matches) requestAnimationFrame(drawFrame);
+  });
+}
+
+chooseCameraBtn.addEventListener("click", () => openStudio("camera", { autoStartCamera: true }));
+chooseUploadBtn.addEventListener("click", () => openStudio("upload"));
+chooseUrlBtn.addEventListener("click", () => openStudio("url"));
+backToHubBtn.addEventListener("click", openHub);
 
 startCameraBtn.addEventListener("click", startCamera);
-stopCameraBtn.addEventListener("click", stopCamera);
-captureBtn.addEventListener("click", captureAndCaption);
 
-switchCameraBtn.addEventListener("click", () => {
-  facingMode = facingMode === "environment" ? "user" : "environment";
-  startCamera();
+dockLeftBtn.addEventListener("click", () => {
+  if (currentMode === "camera") {
+    facingMode = facingMode === "environment" ? "user" : "environment";
+    startCamera();
+  } else if (currentMode === "upload") {
+    openStudio("camera", { autoStartCamera: true });
+  } else {
+    openStudio("upload");
+  }
 });
 
 numBeamsInput.addEventListener("input", () => {
@@ -407,7 +495,7 @@ urlInput.addEventListener("input", () => {
 
 urlInput.addEventListener("blur", () => {
   const value = urlInput.value.trim();
-  if (getSourceMode() === "url" && value) {
+  if (currentMode === "url" && value) {
     try {
       const parsed = new URL(value);
       if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
@@ -453,8 +541,7 @@ document.addEventListener("paste", (event) => {
     if (item.type.startsWith("image/")) {
       const pastedFile = item.getAsFile();
       if (pastedFile) {
-        document.getElementById("source-upload").checked = true;
-        updateSourceModeUI();
+        openStudio("upload");
         const dt = new DataTransfer();
         dt.items.add(pastedFile);
         fileInput.files = dt.files;
@@ -467,7 +554,7 @@ document.addEventListener("paste", (event) => {
 
 warmupBtn.addEventListener("click", async () => {
   warmupBtn.disabled = true;
-  modelStatusText.textContent = "Loading BLIP…";
+  modelStatusText.textContent = "Loading…";
   try {
     const res = await fetch("/api/warmup", { method: "POST" });
     if (!res.ok) throw new Error("Failed to load model");
@@ -484,8 +571,7 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   clearError();
 
-  const mode = getSourceMode();
-  if (mode === "camera") {
+  if (currentMode === "camera") {
     if (activeStream) {
       await captureAndCaption();
       return;
@@ -494,12 +580,11 @@ form.addEventListener("submit", async (event) => {
       await submitCaptionForFile(currentSelectedFile);
       return;
     }
-    showError("Click Start Camera and capture a frame first.");
-    startCameraBtn.focus();
+    await startCamera();
     return;
   }
 
-  if (mode === "upload") {
+  if (currentMode === "upload") {
     const file = currentSelectedFile || fileInput.files?.[0];
     if (!file) {
       showError("Please select, drop, or paste an image file first.");
@@ -548,16 +633,14 @@ clearBtn.addEventListener("click", () => {
   maxLengthValue.textContent = maxLengthInput.value;
   currentSelectedFile = null;
   selectedFileName.textContent = "No file selected";
-  updateSourceModeUI();
   clearPreview();
   clearError();
   currentCaptionText = "";
-  captionOutput.textContent = "Select an image or capture from camera to generate a caption.";
+  captionOutput.textContent = "I am ready to describe your image.";
   captionOutput.dataset.empty = "true";
-  rawCaptionRow.hidden = true;
+  captionActions.hidden = true;
   telemetryPanel.hidden = true;
-  copyBtn.disabled = true;
-  copyBtn.textContent = "Copy";
+  updateStudioChrome();
 });
 
 copyBtn.addEventListener("click", async () => {
@@ -581,6 +664,6 @@ clearHistoryBtn.addEventListener("click", () => {
   historyEmpty.hidden = false;
 });
 
-updateSourceModeUI();
+initWaveVisualizer();
 fetchConfig();
 fetchHealth();
