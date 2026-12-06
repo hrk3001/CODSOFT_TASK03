@@ -4,7 +4,7 @@ A full-stack image-captioning web application built with **FastAPI**, **PyTorch*
 
 ## Architecture
 
-1. **Web UI (`app/static/`)**: Upload an image, drop a file, paste from clipboard (`Ctrl+V`), or enter a public image URL; configure beam width, max tokens, and optional conditional prompts.
+1. **Web UI (`app/static/`)**: Bento-style dark-teal studio supporting live webcam/camera capture (`getUserMedia`), file upload/drag-and-drop, clipboard paste (`Ctrl+V`), and public image URLs, plus beam width, max tokens, optional conditional prompts, and session history.
 2. **FastAPI Backend (`app/main.py`)**: Serves the UI and provides `/api/caption`, `/api/health`, `/api/config`, and `/api/warmup`.
 3. **Preprocessing (`app/preprocessing.py`)**: SSRF-safe remote URL fetching, MIME/size checks, EXIF orientation correction, and alpha-safe RGB conversion.
 4. **Inference Service (`app/inference.py`)**: Loads the BLIP Vision Encoder (`ViT`) and cross-attention Transformer text decoder once and runs beam-search decoding with stage-level latency telemetry.
