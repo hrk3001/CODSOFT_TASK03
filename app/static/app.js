@@ -208,7 +208,7 @@ function renderCaptionResult(data) {
   rawCaptionRow.hidden = false;
 
   copyBtn.disabled = false;
-  copyBtn.textContent = "Copy Caption";
+  copyBtn.textContent = "Copy";
 
   previewImg.alt = data.caption;
   previewMeta.textContent = `${data.image.width}×${data.image.height}px · ${data.image.format} (${data.image.original_mode} → ${data.image.processed_mode}) · ${formatBytes(data.image.size_bytes)}`;
@@ -409,7 +409,7 @@ clearBtn.addEventListener("click", () => {
   rawCaptionRow.hidden = true;
   telemetryPanel.hidden = true;
   copyBtn.disabled = true;
-  copyBtn.textContent = "Copy Caption";
+  copyBtn.textContent = "Copy";
 });
 
 copyBtn.addEventListener("click", async () => {
@@ -419,7 +419,7 @@ copyBtn.addEventListener("click", async () => {
     copyBtn.textContent = "Copied!";
     statusAnnouncer.textContent = "Caption copied to clipboard.";
     setTimeout(() => {
-      copyBtn.textContent = "Copy Caption";
+      copyBtn.textContent = "Copy";
     }, 1800);
   } catch {
     showError("Could not copy to clipboard in this browser context.");

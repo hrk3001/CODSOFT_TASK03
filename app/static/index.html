@@ -4,7 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <title>Image Captioning AI | BLIP Vision-Language Studio</title>
+  <title>Image Captioning AI | BLIP Vision Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
   <link rel="stylesheet" href="/static/styles.css">
   <script type="module" src="/static/app.js"></script>
 </head>
@@ -15,9 +18,9 @@
     <div class="container header-inner">
       <div class="brand">
         <span class="brand-badge" aria-hidden="true">BLIP</span>
-        <div>
+        <div class="brand-copy">
           <p class="brand-title">Image Captioning AI</p>
-          <p class="brand-subtitle">Vision Encoder + Transformer Decoder</p>
+          <p class="brand-subtitle">ViT Vision Encoder · Cross-Attention Transformer</p>
         </div>
       </div>
 
@@ -26,35 +29,37 @@
           <span class="status-dot" aria-hidden="true"></span>
           <span id="model-status-text">Checking model status…</span>
         </span>
-        <button type="button" id="warmup-btn" class="btn btn-secondary">Load Model</button>
+        <button type="button" id="warmup-btn" class="btn btn-secondary btn-compact">Load Model</button>
       </div>
     </div>
   </header>
 
   <main id="main-content" class="container main-layout" tabindex="-1">
-    <section class="intro-banner" aria-labelledby="page-heading">
-      <h1 id="page-heading">Generate Context-Aware Image Captions</h1>
+    <section class="intro-bar" aria-labelledby="page-heading">
+      <h1 id="page-heading">Visual Caption Studio</h1>
       <p class="lead">
-        Upload an image, paste from clipboard (<kbd>Ctrl+V</kbd>), or provide a public image URL.
-        A pretrained BLIP ViT vision encoder and cross-attention Transformer decoder analyze visual features and generate a grammatical caption.
+        Drop, paste (<kbd>Ctrl+V</kbd>), or link an image to generate a natural-language caption with BLIP.
       </p>
     </section>
 
     <div class="workspace-grid">
       <section class="card input-card" aria-labelledby="input-heading">
-        <h2 id="input-heading">1. Input &amp; Decoding Options</h2>
+        <div class="card-head">
+          <h2 id="input-heading">Input &amp; Decoding</h2>
+          <span class="pill-tag">BLIP Base</span>
+        </div>
 
         <form id="caption-form" action="/api/caption" method="POST" enctype="multipart/form-data" novalidate>
           <fieldset class="source-fieldset">
-            <legend>Image source</legend>
-            <div class="radio-group">
-              <label class="radio-option" for="source-upload">
+            <legend class="visually-hidden">Image source</legend>
+            <div class="segmented-radios">
+              <label class="segment-option" for="source-upload">
                 <input type="radio" id="source-upload" name="source_mode" value="upload" checked>
-                <span>Upload image file</span>
+                <span>Upload File</span>
               </label>
-              <label class="radio-option" for="source-url">
+              <label class="segment-option" for="source-url">
                 <input type="radio" id="source-url" name="source_mode" value="url">
-                <span>Public image URL</span>
+                <span>Image URL</span>
               </label>
             </div>
           </fieldset>
@@ -70,13 +75,13 @@
                 aria-describedby="upload-hint"
               >
               <label for="image-file" class="dropzone-label">
-                <svg class="dropzone-icon" aria-hidden="true" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="dropzone-icon" aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                   <polyline points="17 8 12 3 7 8" />
                   <line x1="12" y1="3" x2="12" y2="15" />
                 </svg>
-                <span class="dropzone-title">Drop an image here, browse files, or paste (<kbd>Ctrl+V</kbd>)</span>
-                <span id="upload-hint" class="hint">JPEG, PNG, WebP, GIF, or BMP up to 15 MB.</span>
+                <span class="dropzone-title">Drop image, browse, or paste <kbd>Ctrl+V</kbd></span>
+                <span id="upload-hint" class="hint">JPEG, PNG, WebP, GIF, BMP · max 15 MB</span>
                 <span id="selected-file-name" class="selected-file">No file selected</span>
               </label>
             </div>
@@ -84,8 +89,8 @@
 
           <div id="url-panel" class="source-panel" hidden>
             <div class="field">
-              <label for="image-url">Image URL</label>
-              <span id="url-hint" class="hint">Enter a direct public <code>https://</code> or <code>http://</code> link to an image.</span>
+              <label for="image-url">Public image URL</label>
+              <span id="url-hint" class="hint">Direct <code>https://</code> or <code>http://</code> link to an image.</span>
               <input
                 type="url"
                 id="image-url"
@@ -101,11 +106,10 @@
           </div>
 
           <fieldset class="options-fieldset">
-            <legend>Decoder configuration</legend>
+            <legend>Decoder Parameters</legend>
 
             <div class="field">
-              <label for="prompt-input">Optional conditional prompt</label>
-              <span id="prompt-hint" class="hint">Leave blank for standard captioning, or enter a prefix like <code>a photography of</code>.</span>
+              <label for="prompt-input">Conditional prompt <span class="optional-tag">(optional)</span></label>
               <input
                 type="text"
                 id="prompt-input"
@@ -115,25 +119,26 @@
                 enterkeyhint="done"
                 aria-describedby="prompt-hint"
               >
+              <span id="prompt-hint" class="hint">Leave blank for unconstrained captioning.</span>
             </div>
 
             <div class="range-grid">
               <div class="field">
                 <div class="range-header">
-                  <label for="num-beams">Beam search width</label>
+                  <label for="num-beams">Beam width</label>
                   <output id="beams-value" for="num-beams">4</output>
                 </div>
                 <input type="range" id="num-beams" name="num_beams" min="1" max="8" step="1" value="4" aria-describedby="beams-hint">
-                <span id="beams-hint" class="hint">1 = fast greedy decoding; 4–8 = richer phrasing.</span>
+                <span id="beams-hint" class="hint">1 = greedy · 4–8 = richer</span>
               </div>
 
               <div class="field">
                 <div class="range-header">
-                  <label for="max-length">Max caption tokens</label>
+                  <label for="max-length">Max tokens</label>
                   <output id="max-length-value" for="max-length">50</output>
                 </div>
                 <input type="range" id="max-length" name="max_length" min="10" max="100" step="5" value="50" aria-describedby="length-hint">
-                <span id="length-hint" class="hint">Upper bound before generation stops.</span>
+                <span id="length-hint" class="hint">Length cap (10–100)</span>
               </div>
             </div>
           </fieldset>
@@ -147,7 +152,7 @@
 
           <div id="progress-container" class="progress-wrap" hidden>
             <div class="progress-label-row">
-              <label for="inference-progress" id="progress-label">Running BLIP vision encoder and Transformer decoder…</label>
+              <label for="inference-progress" id="progress-label">Encoding image &amp; decoding caption…</label>
             </div>
             <progress id="inference-progress" aria-labelledby="progress-label"></progress>
           </div>
@@ -155,33 +160,33 @@
       </section>
 
       <section class="card output-card" aria-labelledby="output-heading">
-        <div class="output-header">
-          <h2 id="output-heading">2. Visual Preview &amp; Caption</h2>
-          <button type="button" id="copy-btn" class="btn btn-secondary" disabled>Copy Caption</button>
+        <div class="card-head">
+          <h2 id="output-heading">Preview &amp; Caption</h2>
+          <button type="button" id="copy-btn" class="btn btn-secondary btn-compact" disabled>Copy</button>
         </div>
 
         <div id="status-announcer" class="visually-hidden" role="status" aria-live="polite"></div>
 
         <figure id="preview-figure" class="preview-figure">
           <div id="preview-placeholder" class="preview-empty">
-            <p>Your image preview will appear here after selecting a file or entering a URL.</p>
+            <p>Select or drop an image to preview it here.</p>
           </div>
-          <img id="preview-img" class="preview-img" alt="" width="640" height="400" hidden>
+          <img id="preview-img" class="preview-img" alt="" width="640" height="360" hidden>
           <figcaption id="preview-meta" class="preview-meta" hidden></figcaption>
         </figure>
 
         <div class="caption-result" id="caption-result">
           <h3 class="result-subheading">Generated Caption</h3>
           <blockquote id="caption-output" class="caption-quote" data-empty="true">
-            Select an image and click <strong>Generate Caption</strong> to run inference.
+            Upload an image and click <strong>Generate Caption</strong>.
           </blockquote>
           <p id="raw-caption-row" class="raw-caption" hidden>
-            Raw decoder tokens: <code id="raw-caption-text"></code>
+            Raw tokens: <code id="raw-caption-text"></code>
           </p>
         </div>
 
         <div id="telemetry-panel" class="telemetry-panel" hidden>
-          <h3 class="result-subheading">Pipeline Telemetry</h3>
+          <h3 class="result-subheading">Pipeline Latency</h3>
           <dl class="telemetry-grid">
             <div class="telemetry-item">
               <dt>Preprocess</dt>
@@ -196,7 +201,7 @@
               <dd id="metric-postprocess">—</dd>
             </div>
             <div class="telemetry-item">
-              <dt>Total Latency</dt>
+              <dt>Total</dt>
               <dd id="metric-total">—</dd>
             </div>
             <div class="telemetry-item">
@@ -212,33 +217,35 @@
       </section>
     </div>
 
-    <section class="card history-card" aria-labelledby="history-heading">
-      <div class="output-header">
-        <h2 id="history-heading">Recent Captions (This Session)</h2>
-        <button type="button" id="clear-history-btn" class="btn btn-secondary" hidden>Clear History</button>
-      </div>
-      <p id="history-empty" class="hint">Captions generated in this session will be listed here for quick comparison.</p>
-      <ul id="history-list" class="history-list" hidden></ul>
-    </section>
+    <div class="bottom-grid">
+      <section class="card history-card" aria-labelledby="history-heading">
+        <div class="card-head">
+          <h2 id="history-heading">Session History</h2>
+          <button type="button" id="clear-history-btn" class="btn btn-secondary btn-compact" hidden>Clear</button>
+        </div>
+        <p id="history-empty" class="hint">Generated captions from this session appear here.</p>
+        <ul id="history-list" class="history-list" hidden></ul>
+      </section>
 
-    <section class="card architecture-card" aria-labelledby="arch-heading">
-      <h2 id="arch-heading">BLIP Inference Pipeline</h2>
-      <details>
-        <summary>Inspect how the Vision Encoder and Transformer Decoder process your image</summary>
-        <ol class="pipeline-steps">
-          <li><strong>Preprocessing:</strong> EXIF orientation correction, RGB conversion, resizing, normalization, and tensor conversion.</li>
-          <li><strong>Vision Encoder (ViT):</strong> Extracts patch/token visual embeddings representing spatial regions and objects.</li>
-          <li><strong>Multimodal Cross-Attention:</strong> Aligns visual embeddings with text token queries inside the Transformer decoder.</li>
-          <li><strong>Autoregressive Decoding:</strong> Generates tokens starting from <code>&lt;start&gt;</code> using beam search until <code>&lt;end&gt;</code> or max length.</li>
-          <li><strong>Post-processing:</strong> Detokenizes IDs, strips special tokens, cleans whitespace, and formats punctuation.</li>
-        </ol>
-      </details>
-    </section>
+      <section class="card architecture-card" aria-labelledby="arch-heading">
+        <h2 id="arch-heading">BLIP Architecture</h2>
+        <details>
+          <summary>How the Vision Encoder &amp; Transformer Decoder work</summary>
+          <ol class="pipeline-steps">
+            <li><strong>Preprocess:</strong> EXIF correction, RGB conversion, resize &amp; normalize.</li>
+            <li><strong>ViT Encoder:</strong> Extracts spatial patch embeddings from the image.</li>
+            <li><strong>Cross-Attention:</strong> Grounds text decoder queries in visual features.</li>
+            <li><strong>Beam Search:</strong> Autoregressive decoding from <code>&lt;start&gt;</code> to <code>&lt;end&gt;</code>.</li>
+            <li><strong>Post-process:</strong> Detokenizes IDs, normalizes whitespace and punctuation.</li>
+          </ol>
+        </details>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <p>Powered by FastAPI, PyTorch, and Hugging Face Transformers (BLIP).</p>
+    <div class="container footer-inner">
+      <p>FastAPI · PyTorch · Hugging Face Transformers (BLIP)</p>
     </div>
   </footer>
 </body>
