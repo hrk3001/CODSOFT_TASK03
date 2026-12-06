@@ -1,77 +1,64 @@
-const hubView = document.getElementById("hub-view");
-const studioView = document.getElementById("studio-view");
-const hubBrand = document.getElementById("hub-brand");
-const backToHubBtn = document.getElementById("back-to-hub-btn");
-const studioNavTitle = document.getElementById("studio-nav-title");
-const studioSubline = document.getElementById("studio-subline");
+const homeView = document.getElementById("home-view");
+const cameraView = document.getElementById("camera-view");
+const chatView = document.getElementById("chat-view");
+const optionsView = document.getElementById("options-view");
 
-const chooseCameraBtn = document.getElementById("choose-camera-btn");
-const chooseUploadBtn = document.getElementById("choose-upload-btn");
-const chooseUrlBtn = document.getElementById("choose-url-btn");
+const navTabs = document.querySelectorAll(".nav-tab");
+const statusAnnouncer = document.getElementById("status-announcer");
 
-const form = document.getElementById("caption-form");
-const cameraPanel = document.getElementById("camera-panel");
-const uploadPanel = document.getElementById("upload-panel");
-const urlPanel = document.getElementById("url-panel");
+const modelStatusPill = document.getElementById("model-status-pill");
+const modelStatusText = document.getElementById("model-status-text");
+const warmupBtn = document.getElementById("warmup-btn");
 
-const startCameraBtn = document.getElementById("start-camera-btn");
+const heroCameraBtn = document.getElementById("hero-camera-btn");
+const cardCameraBtn = document.getElementById("card-camera-btn");
+const cardUploadBtn = document.getElementById("card-upload-btn");
+
+const historyEmpty = document.getElementById("history-empty");
+const historyList = document.getElementById("history-list");
+const clearHistoryBtn = document.getElementById("clear-history-btn");
+
+const cameraBackBtn = document.getElementById("camera-back-btn");
+const cameraOptionsBtn = document.getElementById("camera-options-btn");
 const cameraIdle = document.getElementById("camera-idle");
 const cameraActive = document.getElementById("camera-active");
 const cameraVideo = document.getElementById("camera-video");
 const cameraCanvas = document.getElementById("camera-canvas");
-const waveCanvas = document.getElementById("wave-canvas");
+const cameraError = document.getElementById("camera-error");
+const cameraToChatBtn = document.getElementById("camera-to-chat-btn");
+const cameraOrbBtn = document.getElementById("camera-orb-btn");
+const cameraFlipBtn = document.getElementById("camera-flip-btn");
 
-const dropzone = document.getElementById("dropzone");
+const chatBackBtn = document.getElementById("chat-back-btn");
+const chatOptionsBtn = document.getElementById("chat-options-btn");
+const chatThread = document.getElementById("chat-thread");
+const chatEmptyState = document.getElementById("chat-empty-state");
+const chatProgress = document.getElementById("chat-progress");
+const formError = document.getElementById("form-error");
+
+const captionForm = document.getElementById("caption-form");
 const fileInput = document.getElementById("image-file");
+const selectedAttachment = document.getElementById("selected-attachment");
 const selectedFileName = document.getElementById("selected-file-name");
-const urlInput = document.getElementById("image-url");
+const removeFileBtn = document.getElementById("remove-file-btn");
+const dropzone = document.getElementById("dropzone");
+const attachBtn = document.getElementById("attach-btn");
+const composerInput = document.getElementById("composer-input");
+const composerCameraBtn = document.getElementById("composer-camera-btn");
+const sendBtn = document.getElementById("send-btn");
+
+const optionsBackBtn = document.getElementById("options-back-btn");
 const promptInput = document.getElementById("prompt-input");
 const numBeamsInput = document.getElementById("num-beams");
 const beamsValue = document.getElementById("beams-value");
 const maxLengthInput = document.getElementById("max-length");
 const maxLengthValue = document.getElementById("max-length-value");
 
-const dockLeftBtn = document.getElementById("dock-left-btn");
-const primaryOrbBtn = document.getElementById("primary-orb-btn");
-const clearBtn = document.getElementById("clear-btn");
-const orbCameraIcon = document.getElementById("orb-camera-icon");
-const orbSparkIcon = document.getElementById("orb-spark-icon");
-const orbHint = document.getElementById("orb-hint");
-
-const copyBtn = document.getElementById("copy-btn");
-const warmupBtn = document.getElementById("warmup-btn");
-const modelStatusPill = document.getElementById("model-status-pill");
-const modelStatusText = document.getElementById("model-status-text");
-
-const formError = document.getElementById("form-error");
-const progressContainer = document.getElementById("progress-container");
-const statusAnnouncer = document.getElementById("status-announcer");
-
-const previewFigure = document.getElementById("preview-figure");
-const previewImg = document.getElementById("preview-img");
-const previewMeta = document.getElementById("preview-meta");
-
-const captionOutput = document.getElementById("caption-output");
-const captionActions = document.getElementById("caption-actions");
-const rawCaptionText = document.getElementById("raw-caption-text");
-const telemetryPanel = document.getElementById("telemetry-panel");
-
-const metricPreprocess = document.getElementById("metric-preprocess");
-const metricInference = document.getElementById("metric-inference");
-const metricTotal = document.getElementById("metric-total");
-const metricImage = document.getElementById("metric-image");
-
-const historyEmpty = document.getElementById("history-empty");
-const historyList = document.getElementById("history-list");
-const clearHistoryBtn = document.getElementById("clear-history-btn");
-
-let currentMode = "upload";
-let currentObjectUrl = null;
+let activeTab = "home";
+let previousTab = "home";
 let currentSelectedFile = null;
-let currentCaptionText = "";
 let activeStream = null;
 let facingMode = "environment";
-let waveSpeedBoost = 1;
 
 function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -79,48 +66,16 @@ function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-function showError(message) {
-  formError.textContent = message;
-  formError.hidden = false;
+function showError(targetEl, message) {
+  targetEl.textContent = message;
+  targetEl.hidden = false;
 }
 
-function clearError() {
+function clearErrors() {
   formError.textContent = "";
   formError.hidden = true;
-  urlInput.removeAttribute("aria-invalid");
-  urlInput.setCustomValidity("");
-}
-
-function revokePreviewUrl() {
-  if (currentObjectUrl) {
-    URL.revokeObjectURL(currentObjectUrl);
-    currentObjectUrl = null;
-  }
-}
-
-function showPreviewFromFile(file, label) {
-  revokePreviewUrl();
-  currentObjectUrl = URL.createObjectURL(file);
-  previewImg.src = currentObjectUrl;
-  previewImg.alt = label || `Selected image preview: ${file.name}`;
-  previewMeta.textContent = `${file.name} · ${formatBytes(file.size)}`;
-  previewFigure.hidden = false;
-}
-
-function showPreviewFromUrl(url) {
-  revokePreviewUrl();
-  previewImg.src = url;
-  previewImg.alt = "Image preview loaded from URL";
-  previewMeta.textContent = url;
-  previewFigure.hidden = false;
-}
-
-function clearPreview() {
-  revokePreviewUrl();
-  previewImg.removeAttribute("src");
-  previewImg.alt = "";
-  previewMeta.textContent = "";
-  previewFigure.hidden = true;
+  cameraError.textContent = "";
+  cameraError.hidden = true;
 }
 
 function stopCamera() {
@@ -131,73 +86,47 @@ function stopCamera() {
   cameraVideo.srcObject = null;
   cameraActive.hidden = true;
   cameraIdle.hidden = false;
+  delete cameraOrbBtn.dataset.live;
 }
 
-function updateStudioChrome() {
-  const isCamera = currentMode === "camera";
-  cameraPanel.hidden = !isCamera;
-  uploadPanel.hidden = currentMode !== "upload";
-  urlPanel.hidden = currentMode !== "url";
-
-  orbCameraIcon.hidden = !isCamera;
-  orbSparkIcon.hidden = isCamera;
-
-  if (isCamera) {
-    studioNavTitle.textContent = "Live Camera AI";
-    studioSubline.textContent = activeStream ? "Camera live — tap the orb to capture" : "Enable camera to capture live scenes";
-    orbHint.textContent = activeStream ? "Tap orb to capture frame & caption" : "Enable camera, then tap orb";
-    dockLeftBtn.setAttribute("aria-label", "Flip camera");
-  } else if (currentMode === "upload") {
-    studioNavTitle.textContent = "Vision Upload";
-    studioSubline.textContent = "Go ahead, share an image…";
-    orbHint.textContent = "Tap glowing orb to generate caption";
-    dockLeftBtn.setAttribute("aria-label", "Switch to live camera");
-  } else {
-    studioNavTitle.textContent = "Search by URL";
-    studioSubline.textContent = "Paste any public image link…";
-    orbHint.textContent = "Tap glowing orb to fetch & caption";
-    dockLeftBtn.setAttribute("aria-label", "Switch to upload");
+function switchTab(tabName, { autoStartCamera = false } = {}) {
+  if (tabName !== "options") {
+    previousTab = activeTab === "options" ? previousTab : activeTab;
   }
-}
+  activeTab = tabName;
 
-function openStudio(mode, { autoStartCamera = false } = {}) {
-  currentMode = mode;
-  if (mode !== "camera") {
+  if (tabName !== "camera") {
     stopCamera();
   }
-  hubView.hidden = true;
-  studioView.hidden = false;
-  hubBrand.hidden = true;
-  backToHubBtn.hidden = false;
-  studioNavTitle.hidden = false;
 
-  clearError();
-  updateStudioChrome();
+  homeView.hidden = tabName !== "home";
+  cameraView.hidden = tabName !== "camera";
+  chatView.hidden = tabName !== "chat";
+  optionsView.hidden = tabName !== "options";
 
-  if (autoStartCamera && mode === "camera" && !activeStream) {
+  navTabs.forEach((btn) => {
+    if (btn.dataset.tab === tabName) {
+      btn.setAttribute("aria-current", "page");
+    } else {
+      btn.removeAttribute("aria-current");
+    }
+  });
+
+  clearErrors();
+  if (autoStartCamera && tabName === "camera") {
     startCamera();
   }
 }
 
-function openHub() {
-  stopCamera();
-  studioView.hidden = true;
-  hubView.hidden = false;
-  hubBrand.hidden = false;
-  backToHubBtn.hidden = true;
-  studioNavTitle.hidden = true;
-  clearError();
-}
-
 async function startCamera() {
-  clearError();
+  clearErrors();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    showError("Live camera capture is not supported in this browser or context.");
+    showError(cameraError, "Live camera capture is not supported in this browser.");
     return;
   }
 
   stopCamera();
-  startCameraBtn.disabled = true;
+  cameraOrbBtn.disabled = true;
 
   try {
     try {
@@ -213,57 +142,192 @@ async function startCamera() {
     await cameraVideo.play();
     cameraIdle.hidden = true;
     cameraActive.hidden = false;
-    updateStudioChrome();
-    statusAnnouncer.textContent = "Live camera ready. Press the capture orb to take a snapshot.";
+    cameraOrbBtn.dataset.live = "true";
+    statusAnnouncer.textContent = "Camera stream active. Tap the center orb to capture and caption.";
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Permission denied or camera unavailable.";
-    showError(`Could not access camera: ${msg}`);
+    showError(cameraError, `Could not access camera: ${msg}`);
   } finally {
-    startCameraBtn.disabled = false;
+    cameraOrbBtn.disabled = false;
   }
 }
 
-async function captureAndCaption() {
+async function captureCameraFrame() {
   if (!activeStream || !cameraVideo.videoWidth || !cameraVideo.videoHeight) {
-    showError("Camera feed is not ready yet.");
+    showError(cameraError, "Camera stream is not ready yet.");
     return;
   }
 
-  clearError();
   cameraCanvas.width = cameraVideo.videoWidth;
   cameraCanvas.height = cameraVideo.videoHeight;
   const ctx = cameraCanvas.getContext("2d");
   if (!ctx) {
-    showError("Could not initialize capture canvas.");
+    showError(cameraError, "Could not capture image frame.");
     return;
   }
 
   ctx.drawImage(cameraVideo, 0, 0, cameraCanvas.width, cameraCanvas.height);
-
   const blob = await new Promise((resolve) => cameraCanvas.toBlob(resolve, "image/jpeg", 0.92));
   if (!blob) {
-    showError("Failed to capture frame from camera.");
+    showError(cameraError, "Failed to encode captured frame.");
     return;
   }
 
   const file = new File([blob], `camera-${Date.now()}.jpg`, { type: "image/jpeg" });
-  currentSelectedFile = file;
-  showPreviewFromFile(file, "Captured live camera frame");
-  await submitCaptionForFile(file);
+  const previewUrl = URL.createObjectURL(file);
+  const prompt = promptInput.value.trim();
+  const userText = prompt ? `Describe live camera frame (prompt: "${prompt}")` : "Describe this live camera snapshot";
+
+  switchTab("chat");
+  await runCaptionRequest({ file, previewUrl, userText, prompt });
 }
 
-function setSelectedFile(file) {
+function setAttachment(file) {
   currentSelectedFile = file || null;
   if (file) {
     selectedFileName.textContent = `${file.name} (${formatBytes(file.size)})`;
-    showPreviewFromFile(file);
+    selectedAttachment.hidden = false;
   } else {
-    selectedFileName.textContent = "No file selected";
-    if (currentMode === "upload") {
-      clearPreview();
-    }
+    selectedFileName.textContent = "";
+    selectedAttachment.hidden = true;
+    fileInput.value = "";
   }
-  clearError();
+  clearErrors();
+}
+
+function appendUserBubble(text) {
+  chatEmptyState.hidden = true;
+  const bubble = document.createElement("div");
+  bubble.className = "user-bubble";
+  bubble.textContent = text;
+  chatThread.appendChild(bubble);
+  chatThread.scrollTop = chatThread.scrollHeight;
+}
+
+function appendBotCard(data, previewSrc) {
+  chatEmptyState.hidden = true;
+
+  const card = document.createElement("article");
+  card.className = "bot-card";
+
+  if (previewSrc) {
+    const img = document.createElement("img");
+    img.className = "bot-card-img";
+    img.src = previewSrc;
+    img.alt = data.caption;
+    card.appendChild(img);
+  }
+
+  const captionP = document.createElement("p");
+  captionP.className = "bot-card-caption";
+  captionP.textContent = data.caption;
+
+  const metaP = document.createElement("p");
+  metaP.className = "bot-card-meta";
+  metaP.textContent = `${data.image.width}×${data.image.height} · ${data.timings.total_ms.toFixed(0)}ms · ${data.architecture.device.toUpperCase()} · beams=${data.parameters.num_beams}`;
+
+  const actions = document.createElement("div");
+  actions.className = "bot-actions";
+
+  const copyAction = document.createElement("button");
+  copyAction.type = "button";
+  copyAction.className = "bot-action-btn";
+  copyAction.setAttribute("aria-label", "Copy caption");
+  copyAction.title = "Copy caption";
+  copyAction.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+  copyAction.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(data.caption);
+      statusAnnouncer.textContent = "Caption copied to clipboard.";
+    } catch {
+      // Ignore clipboard restriction
+    }
+  });
+
+  actions.appendChild(copyAction);
+  card.append(captionP, metaP, actions);
+  chatThread.appendChild(card);
+  chatThread.scrollTop = chatThread.scrollHeight;
+}
+
+function addHistoryEntry(data, previewSrc) {
+  historyEmpty.hidden = true;
+  historyList.hidden = false;
+  clearHistoryBtn.hidden = false;
+
+  const li = document.createElement("li");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "history-row";
+
+  if (previewSrc) {
+    const thumb = document.createElement("img");
+    thumb.className = "history-thumb";
+    thumb.src = previewSrc;
+    thumb.alt = "";
+    btn.appendChild(thumb);
+  }
+
+  const label = document.createElement("p");
+  label.className = "history-caption";
+  label.textContent = data.caption;
+
+  const arrow = document.createElement("span");
+  arrow.className = "history-arrow";
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "→";
+
+  btn.append(label, arrow);
+  btn.addEventListener("click", () => {
+    switchTab("chat");
+  });
+
+  li.appendChild(btn);
+  historyList.prepend(li);
+}
+
+async function runCaptionRequest({ file = null, imageUrl = null, previewUrl = null, userText, prompt = "" }) {
+  clearErrors();
+  appendUserBubble(userText);
+
+  const payload = new FormData();
+  if (file) {
+    payload.append("file", file);
+  } else if (imageUrl) {
+    payload.append("image_url", imageUrl);
+  }
+  if (prompt) {
+    payload.append("prompt", prompt);
+  }
+  payload.append("num_beams", numBeamsInput.value);
+  payload.append("max_length", maxLengthInput.value);
+
+  sendBtn.disabled = true;
+  attachBtn.disabled = true;
+  chatProgress.hidden = false;
+
+  try {
+    const response = await fetch("/api/caption", {
+      method: "POST",
+      body: payload,
+    });
+    const body = await response.json();
+    if (!response.ok) {
+      throw new Error(body.detail || `HTTP ${response.status}`);
+    }
+    const imgSrc = previewUrl || imageUrl;
+    appendBotCard(body, imgSrc);
+    addHistoryEntry(body, imgSrc);
+    statusAnnouncer.textContent = `Caption generated: ${body.caption}`;
+    fetchHealth();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Caption generation failed.";
+    showError(formError, message);
+  } finally {
+    sendBtn.disabled = false;
+    attachBtn.disabled = false;
+    chatProgress.hidden = true;
+  }
 }
 
 function updateHealthDisplay(data) {
@@ -301,215 +365,53 @@ async function fetchConfig() {
     maxLengthInput.value = String(cfg.default_max_length);
     maxLengthValue.textContent = String(cfg.default_max_length);
   } catch {
-    // Keep HTML defaults
+    // Keep defaults
   }
 }
 
-function addHistoryItem(data, previewSrc) {
-  historyEmpty.hidden = true;
-  historyList.hidden = false;
-  clearHistoryBtn.hidden = false;
+navTabs.forEach((tab) => {
+  tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+});
 
-  const li = document.createElement("li");
-  li.className = "history-row";
+heroCameraBtn.addEventListener("click", () => switchTab("camera", { autoStartCamera: true }));
+cardCameraBtn.addEventListener("click", () => switchTab("camera", { autoStartCamera: true }));
+cardUploadBtn.addEventListener("click", () => {
+  switchTab("chat");
+  composerInput.focus();
+});
 
-  if (previewSrc) {
-    const img = document.createElement("img");
-    img.className = "history-thumb";
-    img.src = previewSrc;
-    img.alt = data.caption;
-    img.loading = "lazy";
-    li.appendChild(img);
-  }
+cameraBackBtn.addEventListener("click", () => switchTab("home"));
+chatBackBtn.addEventListener("click", () => switchTab("home"));
+cameraOptionsBtn.addEventListener("click", () => switchTab("options"));
+chatOptionsBtn.addEventListener("click", () => switchTab("options"));
+optionsBackBtn.addEventListener("click", () => switchTab(previousTab || "home"));
+cameraToChatBtn.addEventListener("click", () => switchTab("chat"));
+composerCameraBtn.addEventListener("click", () => switchTab("camera", { autoStartCamera: true }));
 
-  const copyWrap = document.createElement("div");
-  copyWrap.className = "history-copy";
-
-  const captionP = document.createElement("p");
-  captionP.className = "history-caption";
-  captionP.textContent = data.caption;
-
-  const metaP = document.createElement("p");
-  metaP.className = "history-meta";
-  metaP.textContent = `${data.image.width}×${data.image.height} · ${data.timings.total_ms.toFixed(0)} ms`;
-
-  copyWrap.append(captionP, metaP);
-
-  const actionBtn = document.createElement("button");
-  actionBtn.type = "button";
-  actionBtn.className = "history-copy-btn";
-  actionBtn.setAttribute("aria-label", `Copy caption: ${data.caption}`);
-  actionBtn.textContent = "›";
-  actionBtn.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(data.caption);
-      statusAnnouncer.textContent = "Copied caption from history.";
-    } catch {
-      // Ignore clipboard failures
-    }
-  });
-
-  li.append(copyWrap, actionBtn);
-  historyList.prepend(li);
-}
-
-function renderCaptionResult(data) {
-  currentCaptionText = data.caption;
-  captionOutput.textContent = data.caption;
-  captionOutput.dataset.empty = "false";
-
-  rawCaptionText.textContent = `raw: ${data.raw_caption}`;
-  captionActions.hidden = false;
-  copyBtn.textContent = "Copy";
-
-  previewImg.alt = data.caption;
-  previewMeta.textContent = `${data.image.width}×${data.image.height}px · ${data.image.format} · ${formatBytes(data.image.size_bytes)}`;
-  previewFigure.hidden = false;
-
-  metricPreprocess.textContent = `${data.timings.preprocess_ms.toFixed(0)}ms`;
-  metricInference.textContent = `${data.timings.inference_ms.toFixed(0)}ms`;
-  metricTotal.textContent = `${data.timings.total_ms.toFixed(0)}ms`;
-  metricImage.textContent = `${data.image.width}×${data.image.height}`;
-  telemetryPanel.hidden = false;
-
-  statusAnnouncer.textContent = `Caption generated: ${data.caption}`;
-  addHistoryItem(data, previewImg.getAttribute("src"));
-}
-
-async function sendCaptionPayload(payload) {
-  primaryOrbBtn.disabled = true;
-  clearBtn.disabled = true;
-  progressContainer.hidden = false;
-  waveSpeedBoost = 3.2;
-
-  try {
-    const response = await fetch("/api/caption", {
-      method: "POST",
-      body: payload,
-    });
-    const body = await response.json();
-    if (!response.ok) {
-      throw new Error(body.detail || `Request failed with HTTP ${response.status}`);
-    }
-    renderCaptionResult(body);
-    fetchHealth();
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Caption generation failed.";
-    showError(message);
-  } finally {
-    primaryOrbBtn.disabled = false;
-    clearBtn.disabled = false;
-    progressContainer.hidden = true;
-    waveSpeedBoost = 1;
-  }
-}
-
-async function submitCaptionForFile(file) {
-  const payload = new FormData();
-  payload.append("file", file);
-  const prompt = promptInput.value.trim();
-  if (prompt) payload.append("prompt", prompt);
-  payload.append("num_beams", numBeamsInput.value);
-  payload.append("max_length", maxLengthInput.value);
-  await sendCaptionPayload(payload);
-}
-
-function initWaveVisualizer() {
-  const ctx = waveCanvas.getContext("2d");
-  if (!ctx) return;
-
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let phase = 0;
-
-  const strands = [
-    { amp: 24, freq: 0.017, speed: 0.032, color: "rgba(114, 214, 248, 0.72)", offset: 0 },
-    { amp: 19, freq: 0.022, speed: 0.024, color: "rgba(52, 211, 153, 0.62)", offset: 1.4 },
-    { amp: 16, freq: 0.014, speed: 0.02, color: "rgba(250, 204, 21, 0.45)", offset: 2.8 },
-    { amp: 21, freq: 0.026, speed: 0.028, color: "rgba(129, 140, 248, 0.48)", offset: 4.1 },
-  ];
-
-  function drawFrame() {
-    const { width, height } = waveCanvas;
-    ctx.clearRect(0, 0, width, height);
-    const midY = height * 0.52;
-
-    strands.forEach((strand, idx) => {
-      ctx.beginPath();
-      for (let x = 0; x <= width; x += 4) {
-        const envelope = Math.sin((x / width) * Math.PI);
-        const y = midY + Math.sin(x * strand.freq + phase * (1 + idx * 0.15) + strand.offset) * strand.amp * envelope;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = strand.color;
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-    });
-
-    if (!reducedMotion.matches) {
-      phase += 0.03 * waveSpeedBoost;
-      requestAnimationFrame(drawFrame);
-    }
-  }
-
-  drawFrame();
-  reducedMotion.addEventListener("change", () => {
-    if (!reducedMotion.matches) requestAnimationFrame(drawFrame);
-  });
-}
-
-chooseCameraBtn.addEventListener("click", () => openStudio("camera", { autoStartCamera: true }));
-chooseUploadBtn.addEventListener("click", () => openStudio("upload"));
-chooseUrlBtn.addEventListener("click", () => openStudio("url"));
-backToHubBtn.addEventListener("click", openHub);
-
-startCameraBtn.addEventListener("click", startCamera);
-
-dockLeftBtn.addEventListener("click", () => {
-  if (currentMode === "camera") {
-    facingMode = facingMode === "environment" ? "user" : "environment";
-    startCamera();
-  } else if (currentMode === "upload") {
-    openStudio("camera", { autoStartCamera: true });
+cameraOrbBtn.addEventListener("click", () => {
+  if (activeStream) {
+    captureCameraFrame();
   } else {
-    openStudio("upload");
+    startCamera();
   }
 });
 
-numBeamsInput.addEventListener("input", () => {
-  beamsValue.textContent = numBeamsInput.value;
+cameraFlipBtn.addEventListener("click", () => {
+  if (!activeStream) {
+    startCamera();
+    return;
+  }
+  facingMode = facingMode === "environment" ? "user" : "environment";
+  startCamera();
 });
 
-maxLengthInput.addEventListener("input", () => {
-  maxLengthValue.textContent = maxLengthInput.value;
-});
+attachBtn.addEventListener("click", () => fileInput.click());
+removeFileBtn.addEventListener("click", () => setAttachment(null));
 
 fileInput.addEventListener("change", () => {
   const file = fileInput.files && fileInput.files[0];
-  setSelectedFile(file || null);
-});
-
-urlInput.addEventListener("input", () => {
-  clearError();
-});
-
-urlInput.addEventListener("blur", () => {
-  const value = urlInput.value.trim();
-  if (currentMode === "url" && value) {
-    try {
-      const parsed = new URL(value);
-      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-        urlInput.setCustomValidity("URL must begin with http:// or https://");
-        urlInput.setAttribute("aria-invalid", "true");
-        showError("Image URL must begin with http:// or https://.");
-      } else {
-        showPreviewFromUrl(value);
-      }
-    } catch {
-      urlInput.setCustomValidity("Please enter a valid URL");
-      urlInput.setAttribute("aria-invalid", "true");
-      showError("Please enter a valid image URL.");
-    }
+  if (file) {
+    setAttachment(file);
   }
 });
 
@@ -527,10 +429,7 @@ dropzone.addEventListener("drop", (event) => {
   delete dropzone.dataset.dragActive;
   const file = event.dataTransfer?.files?.[0];
   if (file) {
-    const dt = new DataTransfer();
-    dt.items.add(file);
-    fileInput.files = dt.files;
-    setSelectedFile(file);
+    setAttachment(file);
   }
 });
 
@@ -539,17 +438,22 @@ document.addEventListener("paste", (event) => {
   if (!items) return;
   for (const item of items) {
     if (item.type.startsWith("image/")) {
-      const pastedFile = item.getAsFile();
-      if (pastedFile) {
-        openStudio("upload");
-        const dt = new DataTransfer();
-        dt.items.add(pastedFile);
-        fileInput.files = dt.files;
-        setSelectedFile(pastedFile);
+      const pasted = item.getAsFile();
+      if (pasted) {
+        switchTab("chat");
+        setAttachment(pasted);
         break;
       }
     }
   }
+});
+
+numBeamsInput.addEventListener("input", () => {
+  beamsValue.textContent = numBeamsInput.value;
+});
+
+maxLengthInput.addEventListener("input", () => {
+  maxLengthValue.textContent = maxLengthInput.value;
 });
 
 warmupBtn.addEventListener("click", async () => {
@@ -557,104 +461,54 @@ warmupBtn.addEventListener("click", async () => {
   modelStatusText.textContent = "Loading…";
   try {
     const res = await fetch("/api/warmup", { method: "POST" });
-    if (!res.ok) throw new Error("Failed to load model");
+    if (!res.ok) throw new Error("Model load failed");
     const data = await res.json();
     updateHealthDisplay(data);
     statusAnnouncer.textContent = "BLIP model loaded and ready.";
   } catch (err) {
-    showError(err instanceof Error ? err.message : "Failed to load model.");
+    showError(formError, err instanceof Error ? err.message : "Failed to load model.");
     warmupBtn.disabled = false;
   }
 });
 
-form.addEventListener("submit", async (event) => {
+captionForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  clearError();
+  clearErrors();
 
-  if (currentMode === "camera") {
-    if (activeStream) {
-      await captureAndCaption();
-      return;
-    }
-    if (currentSelectedFile) {
-      await submitCaptionForFile(currentSelectedFile);
-      return;
-    }
-    await startCamera();
+  const text = composerInput.value.trim();
+  const looksLikeUrl = /^https?:\/\/\S+$/i.test(text);
+
+  if (currentSelectedFile) {
+    const fileToSend = currentSelectedFile;
+    const previewUrl = URL.createObjectURL(fileToSend);
+    const effectivePrompt = !looksLikeUrl && text ? text : promptInput.value.trim();
+    const userLabel = effectivePrompt ? `${effectivePrompt} (${fileToSend.name})` : `Describe ${fileToSend.name}`;
+
+    setAttachment(null);
+    if (!looksLikeUrl) composerInput.value = "";
+    await runCaptionRequest({
+      file: fileToSend,
+      previewUrl,
+      userText: userLabel,
+      prompt: effectivePrompt,
+    });
     return;
   }
 
-  if (currentMode === "upload") {
-    const file = currentSelectedFile || fileInput.files?.[0];
-    if (!file) {
-      showError("Please select, drop, or paste an image file first.");
-      fileInput.focus();
-      return;
-    }
-    await submitCaptionForFile(file);
+  if (looksLikeUrl) {
+    const effectivePrompt = promptInput.value.trim();
+    composerInput.value = "";
+    await runCaptionRequest({
+      imageUrl: text,
+      previewUrl: text,
+      userText: effectivePrompt ? `${effectivePrompt} · ${text}` : text,
+      prompt: effectivePrompt,
+    });
     return;
   }
 
-  const imageUrl = urlInput.value.trim();
-  if (!imageUrl) {
-    urlInput.setCustomValidity("Please enter an image URL.");
-    urlInput.setAttribute("aria-invalid", "true");
-    showError("Please enter a public image URL.");
-    urlInput.focus();
-    return;
-  }
-  try {
-    const parsed = new URL(imageUrl);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      throw new Error("Unsupported protocol");
-    }
-  } catch {
-    urlInput.setCustomValidity("Enter a valid http:// or https:// URL.");
-    urlInput.setAttribute("aria-invalid", "true");
-    showError("Please enter a valid http:// or https:// image URL.");
-    urlInput.focus();
-    return;
-  }
-
-  showPreviewFromUrl(imageUrl);
-  const payload = new FormData();
-  payload.append("image_url", imageUrl);
-  const prompt = promptInput.value.trim();
-  if (prompt) payload.append("prompt", prompt);
-  payload.append("num_beams", numBeamsInput.value);
-  payload.append("max_length", maxLengthInput.value);
-  await sendCaptionPayload(payload);
-});
-
-clearBtn.addEventListener("click", () => {
-  stopCamera();
-  form.reset();
-  beamsValue.textContent = numBeamsInput.value;
-  maxLengthValue.textContent = maxLengthInput.value;
-  currentSelectedFile = null;
-  selectedFileName.textContent = "No file selected";
-  clearPreview();
-  clearError();
-  currentCaptionText = "";
-  captionOutput.textContent = "I am ready to describe your image.";
-  captionOutput.dataset.empty = "true";
-  captionActions.hidden = true;
-  telemetryPanel.hidden = true;
-  updateStudioChrome();
-});
-
-copyBtn.addEventListener("click", async () => {
-  if (!currentCaptionText) return;
-  try {
-    await navigator.clipboard.writeText(currentCaptionText);
-    copyBtn.textContent = "Copied!";
-    statusAnnouncer.textContent = "Caption copied to clipboard.";
-    setTimeout(() => {
-      copyBtn.textContent = "Copy";
-    }, 1800);
-  } catch {
-    showError("Could not copy to clipboard in this browser context.");
-  }
+  showError(formError, "Attach an image, press Ctrl+V to paste one, or enter a public http(s) image URL.");
+  composerInput.focus();
 });
 
 clearHistoryBtn.addEventListener("click", () => {
@@ -664,6 +518,5 @@ clearHistoryBtn.addEventListener("click", () => {
   historyEmpty.hidden = false;
 });
 
-initWaveVisualizer();
 fetchConfig();
 fetchHealth();
